@@ -34,3 +34,37 @@ Refer to [robogami_controller](https://github.com/anastasiabolotnikova/robogami_
 single-module example.
 How the default stance and the max distance limits are computed from the URDF is described in
 [src/README.md](src/README.md).
+
+## Named postures
+
+`src/robogami_postures.h` (installed as `<mc_robogami/robogami_postures.h>`, header only) gives each module size three
+postures with all three motors at the same angle, as full joint vectors (motors and the passive joints of the closed
+leg chains, controller convention: `l2TopMove`/`l3TopMove` measured from the default stance):
+
+| Posture | Rule |
+|---|---|
+| `compact` | smallest motor angle at which no joint is within 10 % of its range from a limit and no leg-corner or plate distance is within its interaction distance (outside every damper's slow-down zone) |
+| `stretched` | largest such motor angle |
+| `middle` | top plate halfway in height between `compact` and `stretched` |
+
+| Module | compact | middle | stretched | valid motor range (1 % joint margin) |
+|---|---|---|---|---|
+| big, medium | 0.170 rad, top plate 53.0 mm | 0.546 rad, 87.0 mm | 1.012 rad, 121.0 mm | 0.014-1.386 rad |
+| small | 0.140 rad, 57.0 mm | 0.519 rad, 87.2 mm | 0.960 rad, 117.3 mm | 0.014-1.345 rad |
+
+Limits that set them: compact, the leg-corner self-collision distance (big, medium) or the motor margin (small);
+stretched, the waterbomb-hinge overstretch distance (all sizes).
+
+```cpp
+#include <mc_robogami/robogami_postures.h>
+const auto & p = mc_robogami::posture(robot.module().name, "stretched");
+postureTask->target(p.joints);   // or p.motorAngle for the three motors only
+```
+
+The values are computed by `scripts/compute_postures.py` with the closed-chain model of one module in
+`Reconfiguration_SRL/extension` (checked against a controller sweep); the script also recomputes the default stance
+and matches `robogami.in.cpp`. Rerun it after a change of `robogami_description` or of the constants in `robogami.h`:
+
+```
+python3 scripts/compute_postures.py --extension <Reconfiguration_SRL>/extension --urdf-dir <robogami_description>/urdf
+```
