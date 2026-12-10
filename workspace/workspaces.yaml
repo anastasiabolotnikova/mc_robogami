@@ -1,0 +1,56 @@
+# Robogami arm workspaces (scripts/robogami_workspace.py). Paths are relative to this folder.
+# The geometric limits are read from ../src/robogami.h (sDistMin, maxDistTipFraction, sDistTopMotor); the three top
+# hinges are limited to l1topBase's range, as mc_robogami does.
+
+# robogami_description's urdf folder; empty: $ROBOGAMI_URDF_DIR or `ros2 pkg prefix robogami_description`
+urdf_dir: ""
+cache_dir: cache    # per module size: solved motor grid and statics (regenerable, not in git)
+data_dir: data      # per arm: .ws (C++), .npz (Python), .json (summary), .png
+
+# Motor grid per module size: points per motor over its usable range (25 -> 15625 configurations per size)
+module_grid: 25
+
+# Every joint stays this fraction of its range away from its limits: the security distance of the controllers'
+# kinematics damper ([interaction, security, offset] = [0.1, 0.01, 0.5] in the robogami controllers). A controller
+# setting, not a robot property: change it if the controllers do.
+joint_security_fraction: 0.01
+
+# Mechanical limit: static motor torques (own weight of every module, load of the modules above, payload)
+torque:
+  stall_fraction: 0.3               # |motor torque| <= stall_fraction * stall torque (URDF effort) on every motor
+  payload_mass: 0.0                 # kg, at the end-effector
+  payload_offset: [0.0, 0.0, 0.0]   # m, payload centre in the last module's topCenter frame
+
+# Torque-limited cases: gravity direction in the first module's base frame (normalized). Controllers pick the case
+# from their mount's gravity direction (Workspace::caseForGravity). The "geometric" case (no torque limit) is always
+# made.
+cases:
+  x_up: [-1.0, 0.0, 0.0]            # base x axis up: torso Front mount with the torso upright, shin side mount
+  x_up_tilt45: [-0.70711, 0.0, 0.70711]   # torso Front mount, torso leaning 45 deg forward
+  z_up: [0.0, 0.0, -1.0]            # arm standing on its base (base on a horizontal surface)
+
+# Arms, base to tip (name: arm_name(modules), with a suffix when a connection is turned (yaw)). samples: random arm configurations (single modules use every feasible
+# configuration); voxel: cell size in m
+arms:
+  B:       {modules: [big], voxel: 0.003}
+  B-M:     {modules: [big, medium], samples: 400000, voxel: 0.005}
+  B-M-S:   {modules: [big, medium, small], samples: 1000000, voxel: 0.008}
+  B-M-M-S: {modules: [big, medium, medium, small], samples: 2000000, voxel: 0.010}
+  # yaw: per connection, rotation of the upper module on the lower one about the connection axis (deg, default 0)
+  B-M-S-yaw60: {modules: [big, medium, small], yaw: [60, 0], samples: 1000000, voxel: 0.008}
+
+seed: 0
+# Random sampling under-samples the boundary: rounds of perturbing boundary configurations by one grid step
+# (refine_samples per round, default samples / 2; per arm overrides allowed), at most refine_rounds, until a round
+# adds fewer than refine_tolerance (fraction) new cells
+refine_rounds: 20
+refine_tolerance: 0.002
+# Fill isolated empty cells left by finite sampling (binary closing iterations; 0 = off)
+voxel_closing: 1
+# End-effector directions (Python only) are stored per cell as a set of bins on the sphere; a queried direction
+# matches within this angle
+direction_bins: 64
+query_direction_tolerance_deg: 15
+# GUI meshes: at most this many triangles (the grid is coarsened for display), smoothing iterations
+mesh_max_triangles: 7000
+mesh_smoothing: 20

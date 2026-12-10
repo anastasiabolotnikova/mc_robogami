@@ -94,6 +94,16 @@ RobogamiRobotModule::RobogamiRobotModule(const std::string & name) : mc_rbdyn::R
     _stance["l1topBase"] = {top_base_angle};
     _stance["l2TopMove"] = {0.0};
     _stance["l3TopMove"] = {0.0};
+
+    // The top hinges of legs 2 and 3 have the same physical range as leg 1's (l1topBase), but their joint values
+    // are measured from the default stance, where the hinge angle is top_base_angle
+    for(const std::string j : {"l2TopMove", "l3TopMove"})
+    {
+      _bounds[0][j] = {_bounds[0].at("l1topBase")[0] - top_base_angle};
+      _bounds[1][j] = {_bounds[1].at("l1topBase")[0] - top_base_angle};
+    }
+    mc_rtc::log::info("[{}] l2TopMove/l3TopMove limits [{:.4f}, {:.4f}] (l1topBase's, from the stance)", name,
+                      _bounds[0]["l2TopMove"][0], _bounds[1]["l2TopMove"][0]);
   }
 
   // Max distance limits from the leg tip geometry

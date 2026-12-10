@@ -30,20 +30,26 @@ l2TopMove = l3TopMove = 0
 
 Legs 2 and 3 use the same angles by symmetry.
 
+`l2TopMove` and `l3TopMove` are measured from this stance: the physical hinge angle (leg 1's convention) is
+`l2TopMove + l1topBase_stance`. The three hinges have the same physical range, so the module sets
+`l2TopMove`/`l3TopMove`'s bounds to `l1topBase`'s minus `l1topBase_stance`: [-0.7585, 0.8015] rad for big and
+medium, [-0.8655, 0.6945] for small (the URDF's ±1.56 is not used).
+
 ## Max distance limits
 
 Each leg folds at its tip. For every leg, the lower-half and upper-half corners on the same side
 (`distanceLimitCorners`) get two distance limits:
 
-- a minimum (`iDistMin`, `sDistMin`): self-collision avoidance;
+- a minimum (`iDistMin` 10 mm, `sDistMin` 1 mm): self-collision avoidance, so the leg halves don't fold onto each
+  other. The corners are 1 mm spheres and distances are between their surfaces;
 - a maximum: the security distance is `sDistMax = 2 * (leg_length - leg_side_length) *
   maxDistTipFraction` (twice the leg tip length, read from the URDF as the distance along the leg
   between the corner and the spherical joint at the tip), and the interaction distance
   `iDistMax = sDistMax - maxDistInteractionMargin`, where the QP starts slowing the tip opening.
 
-`maxDistTipFraction` (default 0.9) and `maxDistInteractionMargin` (default 5 mm) are set in
-`robogami.h`. With the current legs this gives 31.9/36.9 mm for the small/medium/big variants
-(20.5 mm tip) and 32.0/37.0 mm for the baseline (20.6 mm tip).
+`maxDistTipFraction` (default 0.95) and `maxDistInteractionMargin` (default 5 mm) are set in
+`robogami.h`. With the current legs this gives 33.95/38.95 mm (interaction/security) for the small, medium and big
+variants (20.5 mm tip) and 34.06/39.06 mm for the baseline (20.56 mm tip).
 
 ## Top plate / motor box self-collision
 

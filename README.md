@@ -68,3 +68,20 @@ and matches `robogami.in.cpp`. Rerun it after a change of `robogami_description`
 ```
 python3 scripts/compute_postures.py --extension <Reconfiguration_SRL>/extension --urdf-dir <robogami_description>/urdf
 ```
+
+## Arm workspaces
+
+`<mc_robogami/workspace.h>` (header only) gives controllers the precomputed workspaces of arms of several modules:
+the end-effector positions reachable within the modules' limits and, per mount (gravity direction in the arm base
+frame), within 30 % of the motors' stall torque. Arms shipped: B, B-M, B-M-S, B-M-M-S, and B-M-S-yaw60 (the medium
+module turned 60° on the big one: 11 % more volume, `Workspace::forArm("B-M-S-yaw60")`).
+
+```cpp
+#include <mc_robogami/workspace.h>
+auto ws = mc_robogami::Workspace::forModules({"big", "medium", "small"});
+const auto & c = ws->caseForGravity(gravityInArmBase);   // or ws->geometric()
+ws->contains(c, p); ws->distanceToBoundary(c, p); ws->lowestPoint(c, up);
+mc_robogami::addWorkspaceToGui(*gui(), {"Workspace"}, ws, c.name, armBasePose);
+```
+
+Method, cases, regeneration and limitations: [workspace/README.md](workspace/README.md).

@@ -23,3 +23,10 @@ add_subdirectory(src)
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
+
+# Precomputed arm workspaces (workspace/): header-only API <mc_robogami/workspace.h> and the data it reads
+set(MC_ROBOGAMI_WORKSPACE_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/share/mc_robogami/workspaces")
+configure_file(include/mc_robogami/workspace.in.h "${CMAKE_CURRENT_BINARY_DIR}/include/mc_robogami/workspace.h" @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/include/mc_robogami/workspace.h" DESTINATION include/mc_robogami)
+file(GLOB MC_ROBOGAMI_WORKSPACE_FILES CONFIGURE_DEPENDS workspace/data/*.ws workspace/data/*.json)
+install(FILES ${MC_ROBOGAMI_WORKSPACE_FILES} DESTINATION share/mc_robogami/workspaces)
