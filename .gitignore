@@ -1,2 +1,3 @@
 build/*
 workspace/cache/
+compile_commands.json
