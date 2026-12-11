@@ -19,16 +19,22 @@ git clone https://github.com/anastasiabolotnikova/mc_robogami
 
 ## Build-install
 
+Install into mc_rtc's prefix (the robot module goes to mc_rtc's `lib/mc_robots` in any case); `sudo` only if that
+prefix is not yours:
+
 ```
-mkdir -p build
-cd build
-cmake
-make
-sudo make install
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=<mc_rtc install prefix>
+cmake --build build --target install
 ```
 
 ## Use
-Once installed, the robot module can be used in an mc_rtc controller.
+Once installed, the robot module can be used in an mc_rtc controller. Controllers that use the headers below find
+them as a CMake package:
+
+```cmake
+find_package(mc_robogami REQUIRED)
+target_link_libraries(MyController PUBLIC mc_rtc::mc_control_fsm mc_robogami::mc_robogami)
+```
 
 Refer to [robogami_controller](https://github.com/anastasiabolotnikova/robogami_controller) for a
 single-module example.

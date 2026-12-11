@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(mc_rtc)
+
+include("${CMAKE_CURRENT_LIST_DIR}/mc_robogamiTargets.cmake")
+check_required_components(mc_robogami)
