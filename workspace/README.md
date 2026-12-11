@@ -36,6 +36,7 @@ Volumes (cm³, 30 % of stall, no payload, 1 % joint margin):
 | B-M-S | 26184 | 26184 | 26184 | 26184 |
 | B-M-M-S | 106619 | 98665 | 98572 | 97935 |
 | B-M-S-yaw60 | 29133 | 29133 | 29133 | 29133 |
+| B-M-S-yaw30-30 | 28503 | 28503 | 28503 | 28503 |
 
 Only B-M-M-S is torque-limited at 30 % of stall.
 
@@ -55,6 +56,9 @@ axis (deg, one per connection; default 0). The arm is named after its modules wi
 - `workspace_robogami_controller` confirms it in mc_rtc. With `connectionYawDeg: [60, 0]` it reaches all 15 targets
   inside and none of the 15 outside. It also reaches all 15 targets that only the turned arm's workspace has, which the
   unturned arm misses by 19–37 mm.
+- `B-M-S-yaw30-30` (`yaw: [30, 30]`): 28503 cm³ (+8.9%). It gains 1943 cm³ between the lobes (120–200 mm up) and
+  loses 365 cm³ of the lobe tips, half as much as at 60°: the lowest point rises from 81 to 97 mm. No collisions between
+  modules. In mc_rtc it reaches all 15 targets inside (0.2 mm) and none of the 15 outside (20–25 mm short).
 
 Controllers must stack the modules with the same yaw as the workspace (`yaw()` in C++).
 
@@ -112,5 +116,5 @@ python3 workspace/scripts/robogami_workspace.py check
 - **Sampling:** the grid under-estimates thin regions slightly; the boundary is at cell resolution (3–10 mm).
 - **End-effector orientation:** C++ answers position queries only; the per-cell direction sets are in the `.npz`.
 - **Collisions:** not checked: between modules and with the body the arm is mounted on. A separate check of the
-  modules' convex hulls found no collisions between adjacent modules for B-M-S and B-M-S-yaw60, except a structural
+  modules' convex hulls found no collisions between adjacent modules for B-M-S, B-M-S-yaw60 and B-M-S-yaw30-30, except a structural
   contact: the upper legs of the lower module touch the base plate of the upper one.

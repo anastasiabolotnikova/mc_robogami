@@ -79,8 +79,9 @@ python3 scripts/compute_postures.py --extension <Reconfiguration_SRL>/extension 
 
 `<mc_robogami/workspace.h>` (header only) gives controllers the precomputed workspaces of arms of several modules:
 the end-effector positions reachable within the modules' limits and, per mount (gravity direction in the arm base
-frame), within 30 % of the motors' stall torque. Arms shipped: B, B-M, B-M-S, B-M-M-S, and B-M-S-yaw60 (the medium
-module turned 60° on the big one: 11 % more volume, `Workspace::forArm("B-M-S-yaw60")`).
+frame), within 30 % of the motors' stall torque. Arms shipped: B, B-M, B-M-S, B-M-M-S, B-M-S-yaw60 (the medium
+module turned 60° on the big one: 11 % more volume, `Workspace::forArm("B-M-S-yaw60")`) and B-M-S-yaw30-30 (medium
+turned 30° on big, small 30° on medium: 9 % more volume).
 
 ```cpp
 #include <mc_robogami/workspace.h>

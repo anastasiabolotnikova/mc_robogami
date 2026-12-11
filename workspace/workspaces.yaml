@@ -38,6 +38,7 @@ arms:
   B-M-M-S: {modules: [big, medium, medium, small], samples: 2000000, voxel: 0.010}
   # yaw: per connection, rotation of the upper module on the lower one about the connection axis (deg, default 0)
   B-M-S-yaw60: {modules: [big, medium, small], yaw: [60, 0], samples: 1000000, voxel: 0.008}
+  B-M-S-yaw30-30: {modules: [big, medium, small], yaw: [30, 30], samples: 1000000, voxel: 0.008}
 
 seed: 0
 # Random sampling under-samples the boundary: rounds of perturbing boundary configurations by one grid step
