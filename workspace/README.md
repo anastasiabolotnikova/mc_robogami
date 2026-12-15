@@ -62,6 +62,14 @@ axis (deg, one per connection; default 0). The arm is named after its modules wi
 
 Controllers must stack the modules with the same yaw as the workspace (`yaw()` in C++).
 
+The study (sampled with 300 000 samples, about 1 % below a full build):
+
+| Step | Script | Result |
+|---|---|---|
+| volume vs yaw | `scripts/yaw_sweep.py --yaws "0,0;60,0;..."` | `results/B-M-S_yaw_sweep.csv` |
+| collisions between modules | `scripts/module_collisions.py --yaws "0,0;60,0"` (mc_rtc's venv: sch) | `results/B-M-S_module_collisions.txt` |
+| lost / gained regions | `scripts/compare_workspaces.py` | `results/B-M-S-yaw60_vs_B-M-S.txt` |
+
 Controllers pick a case from their mount's gravity direction (`caseForGravity`, 5° tolerance). Another mount needs
 another case: add it to `workspaces.yaml` and regenerate.
 
@@ -74,7 +82,8 @@ and just outside the boundary.
 ## Data
 
 `data/<arm>.ws` (C++), `.npz` (Python: also end-effector directions per cell and sampled configurations), `.json`
-(summary: limits, URDF hashes, volumes, extreme points per case), `.png`. The `.ws` and `.json` files are installed in
+(summary: limits, URDF hashes, volumes, extreme points per case), `.png`; `workspace_shapes.json`: shapes fitted to
+the workspaces (see "Shape approximations"). The `.ws` and `.json` files are installed in
 `share/mc_robogami/workspaces` (`$MC_ROBOGAMI_WORKSPACE_DIR` overrides it).
 
 `.ws` format (little endian): magic `RBGMWS\0\0`, `uint32` format (1), `uint32` header length, JSON header; then per
@@ -109,6 +118,33 @@ export ROBOGAMI_URDF_DIR=<robogami_description install>/share/robogami_descripti
 python3 workspace/scripts/robogami_workspace.py build [--arms B-M-S]
 python3 workspace/scripts/robogami_workspace.py check
 ```
+
+## Shape approximations
+
+```bash
+python3 workspace/scripts/fit_shapes.py --plot     # B, B-M, B-M-S, B-M-S-yaw60, geometric; --arms ... --case ...
+python3 workspace/scripts/fit_shapes.py --reuse --html   # interactive 3D views of the saved fits
+```
+
+Fits simple shapes about the arm base's z axis to the workspace cells (largest intersection over union, IoU), and
+writes the parameters to `data/workspace_shapes.json` (installed with the workspaces: controllers read it from
+`Workspace::directory()`), cross-sections to `results/<arm>_<case>_shape.png` and, with `--html`, a standalone 3D
+view to `results/<arm>_<case>_shapes.html` (any browser, offline: toggle shapes, opacity,
+section cut). For an arm with connection yaws the view also shows the same modules without them (B-M-S in
+`B-M-S-yaw60`'s, magenta, own opacity slider); `--compare ARM ...` picks other arms. Each shape also has a
+three-lobed version: the radius varies as `a (1 + e cos 3φ)`, following the
+modules' three legs. Best fits (mm, base frame), geometric case (up to 3 modules it equals every torque case):
+
+| arm   | simple shape                           | IoU  | three-lobed (e)          | IoU  |
+|-------|----------------------------------------|------|--------------------------|------|
+| B     | ellipsoid, z0 92, radius 22, c 36      | 0.71 | ellipsoid (0.18)         | 0.80 |
+| B-M   | ellipsoid, z0 177, radius 102, c 76    | 0.76 | ellipsoid (0.16)         | 0.86 |
+| B-M-S | half ellipsoid, base z0 152, radius 227, height 239 | 0.79 | half ellipsoid (0.09) | 0.86 |
+| B-M-S-yaw60 | half ellipsoid, base z0 136, radius 233, height 255 | 0.88 | half ellipsoid (0.05) | 0.91 |
+
+A two-part superellipsoid (separate height and exponent above and below the widest point) reaches 0.86 to 0.88
+with lobes (0.93 for B-M-S-yaw60, rounder). Not captured: B-M-S's ring below the dome's base, at 170 to 240 mm from
+the axis (B-M-S-yaw60 loses most of it).
 
 ## Limitations
 

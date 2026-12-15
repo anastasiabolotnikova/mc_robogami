@@ -1,8 +1,10 @@
 """Closed-chain kinematics and statics of one Robogami module, read from its robogami_description URDF (numpy only).
 
-The loop closures are the ones the controllers enforce as contacts: surface "Leg2" (link leg2TopMove) on "TopLeg2"
-(link topleg2), and the same for leg 3; here the hinge points coincide (3 equations) and the hinge axes are parallel
-(2 equations) per leg, 10 equations for the 10 passive joints of the tree (3 x {rotx, roty, top} + l1topBase).
+The loop closures are the ones the controllers enforce as contacts: surface "Leg2" (leg 2's top leg plate,
+link leg2TopPlate) on "TopLeg2" (where it attaches under the top plate, link topleg2), and the same for leg 3; here the
+hinge points coincide (3 equations) and the hinge axes are parallel (2 equations) per leg, 10 equations for the 10
+passive joints of the tree (3 x {rotx, roty, top} + l1topBase). The hinges l2TopMove / l3TopMove (same frame and range
+as l1topBase) are recovered afterwards.
 
 Conventions: homogeneous transforms (R, p) map link coordinates to the module's base frame; twists are [omega; v] and
 wrenches [moment; force], both expressed in the module's base frame.
@@ -17,7 +19,7 @@ import numpy as np
 MOTORS = ['l1', 'l2', 'l3']
 PASSIVE = ['x_l1rotx', 'x_l1roty', 'x_l1top', 'x_l2rotx', 'x_l2roty', 'x_l2top',
            'x_l3rotx', 'x_l3roty', 'x_l3top', 'l1topBase']
-CLOSURES = (('topleg2', 'leg2TopMove'), ('topleg3', 'leg3TopMove'))
+CLOSURES = (('topleg2', 'leg2TopPlate'), ('topleg3', 'leg3TopPlate'))
 CORNERS = [(f'leg{i}lower{s}Conner', f'leg{i}top{s}Conner') for i in (1, 2, 3) for s in ('Left', 'Right')]
 G = 9.80665
 
@@ -90,7 +92,7 @@ class Module:
                               for sph in l.findall('collision/geometry/sphere')}
         self.mass = sum(m for m, _, _ in self.inertial.values())
         parent_joint = {j['child']: n for n, j in self.joints.items()}
-        keep = ('topCenter', 'endEffector', 'topleg2', 'topleg3', 'leg2TopMove', 'leg3TopMove')
+        keep = ('topCenter', 'endEffector', 'topleg2', 'topleg3', 'leg2TopPlate', 'leg3TopPlate')
         self.order_kin = self._order(parent_joint, keep)
         self.order_all = self._order(parent_joint, [j['child'] for j in self.joints.values()])
         self.lim = {n: self.joints[n]['lim'] for n in MOTORS + PASSIVE + ['l2TopMove', 'l3TopMove']}
@@ -221,10 +223,9 @@ class Module:
             inlim &= within(motors[:, k], n)
         for k, n in enumerate(PASSIVE):
             inlim &= within(p[:, k], n)
-        # legs 2/3 top hinges (angle in leg 1's convention): l1topBase's range, as mc_robogami (whose l2TopMove and
-        # l3TopMove are these angles minus the stance's, with the bounds shifted the same way)
+        # legs 2/3 top hinges: the joint values l2TopMove / l3TopMove, in their own range (l1topBase's)
         for n in hinge:
-            inlim &= within(hinge[n], 'l1topBase')
+            inlim &= within(hinge[n], n)
         return dict(p=p, hinge=hinge, closed=closed, inlim=inlim, ok=closed & coincide & inlim)
 
     def dpdm(self, motors, p, h=1e-6):

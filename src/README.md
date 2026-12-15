@@ -25,15 +25,14 @@ second half's angle  b = atan2(H - (L - o.x) sin(l1) - o.z cos(l1),
                                d - (L - o.x) cos(l1) + o.z sin(l1))
 x_l1roty = b - l1
 l1topBase = pi - b      (keeps the top hexagon level)
-l2TopMove = l3TopMove = 0
+l2TopMove = l3TopMove = l1topBase
 ```
 
 Legs 2 and 3 use the same angles by symmetry.
 
-`l2TopMove` and `l3TopMove` are measured from this stance: the physical hinge angle (leg 1's convention) is
-`l2TopMove + l1topBase_stance`. The three hinges have the same physical range, so the module sets
-`l2TopMove`/`l3TopMove`'s bounds to `l1topBase`'s minus `l1topBase_stance`: [-0.7585, 0.8015] rad for big and
-medium, [-0.8655, 0.6945] for small (the URDF's ±1.56 is not used).
+Legs 2 and 3 hinge on their own top leg plates as leg 1 does: `l2TopMove` and `l3TopMove` have `l1topBase`'s frame
+and range. The leg chains close through the contacts between these plates (surfaces `Leg2`, `Leg3`) and where they
+attach under the top hexagon (`TopLeg2`, `TopLeg3`).
 
 ## Max distance limits
 

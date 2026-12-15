@@ -45,7 +45,7 @@ How the default stance and the max distance limits are computed from the URDF is
 
 `src/robogami_postures.h` (installed as `<mc_robogami/robogami_postures.h>`, header only) gives each module size three
 postures with all three motors at the same angle, as full joint vectors (motors and the passive joints of the closed
-leg chains, controller convention: `l2TopMove`/`l3TopMove` measured from the default stance):
+leg chains, and the top hinges of legs 2 and 3, `l2TopMove`/`l3TopMove`, which hinge like leg 1's `l1topBase`):
 
 | Posture | Rule |
 |---|---|

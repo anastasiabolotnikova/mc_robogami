@@ -4,9 +4,8 @@
 // Do not edit by hand: rerun the script after a change of the URDFs or of the constants in robogami.h.
 //
 // Named postures of the Robogami modules: the three motors at the same angle (straight extension), with the
-// passive joints that close the leg chains. Joint values follow the controller convention (l2TopMove and
-// l3TopMove measured from the default stance), so a posture can be used as a posture-task target or as an initial
-// configuration.
+// passive joints that close the leg chains, and the top hinges of legs 2 and 3 (l2TopMove, l3TopMove: same frame
+// and range as l1topBase). A posture can be used as a posture-task target or as an initial configuration.
 //   compact    smallest motor angle at which no joint is within recommendedMarginFraction (10 %) of its range
 //              from a limit and no leg-corner or plate distance is within its interaction distance
 //   stretched  largest such motor angle
@@ -55,17 +54,17 @@ inline const ModulePostures & modulePostures(const std::string & module)
              {0.170000, 0.053005,
               {{"l1", {0.170000}}, {"l2", {0.170000}}, {"l3", {0.170000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.546967}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.546967}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.546967}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {0.424626}}, {"l2TopMove", {-0.333887}}, {"l3TopMove", {-0.333887}}}}},
+               {"l1topBase", {0.424626}}, {"l2TopMove", {0.424626}}, {"l3TopMove", {0.424626}}}}},
             {"middle",
              {0.546450, 0.086980,
               {{"l1", {0.546450}}, {"l2", {0.546450}}, {"l3", {0.546450}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.897441}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.897441}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.897441}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {0.697702}}, {"l2TopMove", {-0.060811}}, {"l3TopMove", {-0.060811}}}}},
+               {"l1topBase", {0.697702}}, {"l2TopMove", {0.697702}}, {"l3TopMove", {0.697702}}}}},
             {"stretched",
              {1.011500, 0.120954,
               {{"l1", {1.011500}}, {"l2", {1.011500}}, {"l3", {1.011500}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.003512}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.003512}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.003512}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {1.126580}}, {"l2TopMove", {0.368067}}, {"l3TopMove", {0.368067}}}}},
+               {"l1topBase", {1.126580}}, {"l2TopMove", {1.126580}}, {"l3TopMove", {1.126580}}}}},
         }}},
       {"robogami_medium",
        {{0.0140, 1.3860},
@@ -74,17 +73,17 @@ inline const ModulePostures & modulePostures(const std::string & module)
              {0.170000, 0.053005,
               {{"l1", {0.170000}}, {"l2", {0.170000}}, {"l3", {0.170000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.546967}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.546967}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.546967}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {0.424626}}, {"l2TopMove", {-0.333887}}, {"l3TopMove", {-0.333887}}}}},
+               {"l1topBase", {0.424626}}, {"l2TopMove", {0.424626}}, {"l3TopMove", {0.424626}}}}},
             {"middle",
              {0.546450, 0.086980,
               {{"l1", {0.546450}}, {"l2", {0.546450}}, {"l3", {0.546450}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.897441}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.897441}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.897441}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {0.697702}}, {"l2TopMove", {-0.060811}}, {"l3TopMove", {-0.060811}}}}},
+               {"l1topBase", {0.697702}}, {"l2TopMove", {0.697702}}, {"l3TopMove", {0.697702}}}}},
             {"stretched",
              {1.011500, 0.120954,
               {{"l1", {1.011500}}, {"l2", {1.011500}}, {"l3", {1.011500}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.003512}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.003512}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.003512}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {1.126580}}, {"l2TopMove", {0.368067}}, {"l3TopMove", {0.368067}}}}},
+               {"l1topBase", {1.126580}}, {"l2TopMove", {1.126580}}, {"l3TopMove", {1.126580}}}}},
         }}},
       {"robogami_small",
        {{0.0140, 1.3450},
@@ -93,17 +92,17 @@ inline const ModulePostures & modulePostures(const std::string & module)
              {0.140000, 0.057014,
               {{"l1", {0.140000}}, {"l2", {0.140000}}, {"l3", {0.140000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.401803}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.401803}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.401803}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {0.599790}}, {"l2TopMove", {-0.265757}}, {"l3TopMove", {-0.265757}}}}},
+               {"l1topBase", {0.599790}}, {"l2TopMove", {0.599790}}, {"l3TopMove", {0.599790}}}}},
             {"middle",
              {0.518918, 0.087179,
               {{"l1", {0.518918}}, {"l2", {0.518918}}, {"l3", {0.518918}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.812955}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.812955}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.812955}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {0.809720}}, {"l2TopMove", {-0.055827}}, {"l3TopMove", {-0.055827}}}}},
+               {"l1topBase", {0.809720}}, {"l2TopMove", {0.809720}}, {"l3TopMove", {0.809720}}}}},
             {"stretched",
              {0.959500, 0.117344,
               {{"l1", {0.959500}}, {"l2", {0.959500}}, {"l3", {0.959500}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.003996}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.003996}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.003996}}, {"x_l3top", {0.000000}},
-               {"l1topBase", {1.178097}}, {"l2TopMove", {0.312549}}, {"l3TopMove", {0.312549}}}}},
+               {"l1topBase", {1.178097}}, {"l2TopMove", {1.178097}}, {"l3TopMove", {1.178097}}}}},
         }}},
   };
   auto it = all.find(module);

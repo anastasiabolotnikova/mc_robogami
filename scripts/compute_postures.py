@@ -16,9 +16,9 @@ the base plate).
                                                                 (iDistMin, maxDistInteractionMargin, iDistTopMotor)
   middle        motor angle at which the top plate is halfway in height between compact and stretched
 
-Each posture is stored as a full joint vector in the controller's convention: motors, the 10 passive joints of the leg
-chains, and l2TopMove / l3TopMove measured from mc_robogami's default stance (0 there). As a check, the script
-recomputes mc_robogami's default stance (stanceTopHeight) and compares it with the stance of robogami.in.cpp.
+Each posture is stored as a full joint vector: motors, the 10 passive joints of the leg chains, and the top hinges of
+legs 2 and 3 (l2TopMove / l3TopMove, same frame and range as l1topBase). As a check, the script recomputes
+mc_robogami's default stance (stanceTopHeight), where l2TopMove = l3TopMove = l1topBase.
 
 Rerun after any change of robogami_description or of the constants in robogami.h.
 """
@@ -95,13 +95,13 @@ def main():
         post = {}
         for name, angle in (('compact', th[kc]), ('middle', tm), ('stretched', th[ks])):
             post[name] = vector(angle)
-        # check against mc_robogami's default stance: l2TopMove = l3TopMove = 0 at stanceTopHeight
+        # check against mc_robogami's default stance: l2TopMove = l3TopMove = l1topBase at stanceTopHeight
         _, stance_leg = rc.stance_hinge(m, R['stanceTopHeight'])
         sq, sh = vector(stance_leg)
         out[v] = dict(valid=(th[valid[0]], th[valid[-1]]), post=post, stance=(stance_leg, sq, sh))
         print(f'{v}: valid {th[valid[0]]:.4f}-{th[valid[-1]]:.4f} rad; compact {th[kc]:.4f} rad ({1000 * hc:.1f} mm), '
               f'middle {tm:.4f} rad ({1000 * post["middle"][1]:.1f} mm), stretched {th[ks]:.4f} rad ({1000 * hs:.1f} mm); '
-              f'stance {stance_leg:.4f} rad ({1000 * sh:.1f} mm), stance l2TopMove {sq["l2TopMove"]:.2e} '
+              f'stance {stance_leg:.4f} rad ({1000 * sh:.1f} mm), stance l2TopMove {sq["l2TopMove"]:.4f} '
               f'l1topBase {sq["l1topBase"]:.4f} x_l1roty {sq["x_l1roty"]:.4f}')
 
     write_header(a.out, out, consts)
@@ -118,9 +118,8 @@ def write_header(path, out, consts):
     w('// Do not edit by hand: rerun the script after a change of the URDFs or of the constants in robogami.h.')
     w('//')
     w('// Named postures of the Robogami modules: the three motors at the same angle (straight extension), with the')
-    w('// passive joints that close the leg chains. Joint values follow the controller convention (l2TopMove and')
-    w('// l3TopMove measured from the default stance), so a posture can be used as a posture-task target or as an initial')
-    w('// configuration.')
+    w('// passive joints that close the leg chains, and the top hinges of legs 2 and 3 (l2TopMove, l3TopMove: same frame')
+    w('// and range as l1topBase). A posture can be used as a posture-task target or as an initial configuration.')
     w('//   compact    smallest motor angle at which no joint is within recommendedMarginFraction (10 %) of its range')
     w('//              from a limit and no leg-corner or plate distance is within its interaction distance')
     w('//   stretched  largest such motor angle')
