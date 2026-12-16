@@ -107,6 +107,18 @@ mc_robogami::addWorkspaceToGui(*gui(), {"Workspace"}, ws, c.name, [&]() { return
 `stallFraction()` and `payloadMass()` give the torque settings the data was made with; compare them with the
 controller's own torque limit.
 
+## Python
+
+```python
+from robogami_workspace import Workspace  # workspace/scripts
+ws = Workspace.load("workspace/data/B-M-S.npz")
+c = ws.case_for_gravity(g)            # g: gravity in the arm base frame
+ws.occupancy(c)                       # bool grid; cell ijk at ws.origin + ijk * ws.voxel
+ws.cell_centres(c)                    # (n, 3), arm base frame
+ws.contains(p, case=c)                # p in the arm base frame
+ws.distance_to_boundary(p, case=c)    # m, negative inside
+```
+
 ## Regenerating
 
 After a change of `robogami.h` limits, the URDFs, `workspaces.yaml` or the sampling, regenerate (about 10 min for all

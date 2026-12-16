@@ -43,22 +43,24 @@ How the default stance and the max distance limits are computed from the URDF is
 
 ## Named postures
 
-`src/robogami_postures.h` (installed as `<mc_robogami/robogami_postures.h>`, header only) gives each module size three
+`src/robogami_postures.h` (installed as `<mc_robogami/robogami_postures.h>`, header only) gives each module size five
 postures with all three motors at the same angle, as full joint vectors (motors and the passive joints of the closed
 leg chains, and the top hinges of legs 2 and 3, `l2TopMove`/`l3TopMove`, which hinge like leg 1's `l1topBase`):
 
 | Posture | Rule |
 |---|---|
-| `compact` | smallest motor angle at which no joint is within 10 % of its range from a limit and no leg-corner or plate distance is within its interaction distance (outside every damper's slow-down zone) |
+| `compact` | smallest motor angle of the valid motor range: the most compact the controller allows (inside the dampers' slow-down zone) |
+| `mid-compact` | smallest motor angle at which no joint is within 10 % of its range from a limit and no leg-corner or plate distance is within its interaction distance (outside every damper's slow-down zone) |
 | `stretched` | largest such motor angle |
-| `middle` | top plate halfway in height between `compact` and `stretched` |
+| `middle` | top plate halfway in height between `mid-compact` and `stretched` |
+| `mid-stretched` | top plate halfway in height between `middle` and `stretched` |
 
-| Module | compact | middle | stretched | valid motor range (1 % joint margin) |
-|---|---|---|---|---|
-| big, medium | 0.170 rad, top plate 53.0 mm | 0.546 rad, 87.0 mm | 1.012 rad, 121.0 mm | 0.014-1.386 rad |
-| small | 0.140 rad, 57.0 mm | 0.519 rad, 87.2 mm | 0.960 rad, 117.3 mm | 0.014-1.345 rad |
+| Module | compact | mid-compact | middle | mid-stretched | stretched | valid motor range (1 % joint margin) |
+|---|---|---|---|---|---|---|
+| big, medium | 0.014 rad, top plate 41.0 mm | 0.170 rad, 53.0 mm | 0.546 rad, 87.0 mm | 0.752 rad, 104.0 mm | 1.012 rad, 121.0 mm | 0.014-1.386 rad |
+| small | 0.014 rad, 48.3 mm | 0.140 rad, 57.0 mm | 0.519 rad, 87.2 mm | 0.717 rad, 102.3 mm | 0.960 rad, 117.3 mm | 0.014-1.345 rad |
 
-Limits that set them: compact, the leg-corner self-collision distance (big, medium) or the motor margin (small);
+Limits that set them: mid-compact, the leg-corner self-collision distance (big, medium) or the motor margin (small);
 stretched, the waterbomb-hinge overstretch distance (all sizes).
 
 ```cpp

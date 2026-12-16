@@ -23,13 +23,12 @@ old, new = (rw.Workspace.load(os.path.join(ws_dir, 'data', f'{n}.npz')) for n in
 
 
 def centres(ws):
-    occ, _ = ws._grids(a.case)
-    return ws.origin + (np.argwhere(occ) + 0.5) * ws.voxel
+    return ws.cell_centres(a.case)
 
 
 def outside(ws, P):
     """Distance of points to ws (0 inside; inf beyond its grid)"""
-    occ, _ = ws._grids(a.case)
+    occ = ws.occupancy(a.case)
     edt = ndimage.distance_transform_edt(~occ) * ws.voxel
     ijk = np.floor((P - ws.origin) / ws.voxel).astype(int)
     inb = np.all((ijk >= 0) & (ijk < np.array(occ.shape)), 1)

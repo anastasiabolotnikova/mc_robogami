@@ -6,12 +6,15 @@
 // Named postures of the Robogami modules: the three motors at the same angle (straight extension), with the
 // passive joints that close the leg chains, and the top hinges of legs 2 and 3 (l2TopMove, l3TopMove: same frame
 // and range as l1topBase). A posture can be used as a posture-task target or as an initial configuration.
-//   compact    smallest motor angle at which no joint is within recommendedMarginFraction (10 %) of its range
-//              from a limit and no leg-corner or plate distance is within its interaction distance
-//   stretched  largest such motor angle
-//   middle     top plate halfway in height between compact and stretched
+//   compact        smallest motor angle of validMotorRange: the most compact the controller allows (inside the
+//                  dampers' slow-down zone, close to the limits)
+//   mid-compact    smallest motor angle at which no joint is within recommendedMarginFraction (10 %) of its
+//                  range from a limit and no leg-corner or plate distance is within its interaction distance
+//   stretched      largest such motor angle
+//   middle         top plate halfway in height between mid-compact and stretched
+//   mid-stretched  top plate halfway in height between middle and stretched
 // validMotorRange: motor angles (all three equal) allowed with the controller's 1 % joint security margin and the
-// distance limits; the recommended postures lie inside it, away from the limits the dampers slow down to.
+// distance limits; all postures but compact lie away from the limits the dampers slow down to.
 
 #include <map>
 #include <stdexcept>
@@ -39,7 +42,7 @@ struct ModulePostures
 {
   /** Motor angles (all three equal) allowed by the joint security margin and the distance limits [rad] */
   std::pair<double, double> validMotorRange;
-  /** "compact", "middle", "stretched" */
+  /** "compact", "mid-compact", "middle", "mid-stretched", "stretched" */
   std::map<std::string, Posture> postures;
 };
 
@@ -51,6 +54,11 @@ inline const ModulePostures & modulePostures(const std::string & module)
        {{0.0140, 1.3860},
         {
             {"compact",
+             {0.014000, 0.041027,
+              {{"l1", {0.014000}}, {"l2", {0.014000}}, {"l3", {0.014000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.755475}}, {"x_l1top", {0.000000}},
+               {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.755475}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.755475}}, {"x_l3top", {0.000000}},
+               {"l1topBase", {0.372117}}, {"l2TopMove", {0.372117}}, {"l3TopMove", {0.372117}}}}},
+            {"mid-compact",
              {0.170000, 0.053005,
               {{"l1", {0.170000}}, {"l2", {0.170000}}, {"l3", {0.170000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.546967}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.546967}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.546967}}, {"x_l3top", {0.000000}},
@@ -60,6 +68,11 @@ inline const ModulePostures & modulePostures(const std::string & module)
               {{"l1", {0.546450}}, {"l2", {0.546450}}, {"l3", {0.546450}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.897441}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.897441}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.897441}}, {"x_l3top", {0.000000}},
                {"l1topBase", {0.697702}}, {"l2TopMove", {0.697702}}, {"l3TopMove", {0.697702}}}}},
+            {"mid-stretched",
+             {0.751998, 0.103967,
+              {{"l1", {0.751998}}, {"l2", {0.751998}}, {"l3", {0.751998}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.507972}}, {"x_l1top", {0.000000}},
+               {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.507972}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.507972}}, {"x_l3top", {0.000000}},
+               {"l1topBase", {0.881623}}, {"l2TopMove", {0.881623}}, {"l3TopMove", {0.881623}}}}},
             {"stretched",
              {1.011500, 0.120954,
               {{"l1", {1.011500}}, {"l2", {1.011500}}, {"l3", {1.011500}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.003512}}, {"x_l1top", {0.000000}},
@@ -70,6 +83,11 @@ inline const ModulePostures & modulePostures(const std::string & module)
        {{0.0140, 1.3860},
         {
             {"compact",
+             {0.014000, 0.041027,
+              {{"l1", {0.014000}}, {"l2", {0.014000}}, {"l3", {0.014000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.755475}}, {"x_l1top", {0.000000}},
+               {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.755475}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.755475}}, {"x_l3top", {0.000000}},
+               {"l1topBase", {0.372117}}, {"l2TopMove", {0.372117}}, {"l3TopMove", {0.372117}}}}},
+            {"mid-compact",
              {0.170000, 0.053005,
               {{"l1", {0.170000}}, {"l2", {0.170000}}, {"l3", {0.170000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.546967}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.546967}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.546967}}, {"x_l3top", {0.000000}},
@@ -79,6 +97,11 @@ inline const ModulePostures & modulePostures(const std::string & module)
               {{"l1", {0.546450}}, {"l2", {0.546450}}, {"l3", {0.546450}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.897441}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.897441}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.897441}}, {"x_l3top", {0.000000}},
                {"l1topBase", {0.697702}}, {"l2TopMove", {0.697702}}, {"l3TopMove", {0.697702}}}}},
+            {"mid-stretched",
+             {0.751998, 0.103967,
+              {{"l1", {0.751998}}, {"l2", {0.751998}}, {"l3", {0.751998}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.507972}}, {"x_l1top", {0.000000}},
+               {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.507972}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.507972}}, {"x_l3top", {0.000000}},
+               {"l1topBase", {0.881623}}, {"l2TopMove", {0.881623}}, {"l3TopMove", {0.881623}}}}},
             {"stretched",
              {1.011500, 0.120954,
               {{"l1", {1.011500}}, {"l2", {1.011500}}, {"l3", {1.011500}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.003512}}, {"x_l1top", {0.000000}},
@@ -89,6 +112,11 @@ inline const ModulePostures & modulePostures(const std::string & module)
        {{0.0140, 1.3450},
         {
             {"compact",
+             {0.014000, 0.048335,
+              {{"l1", {0.014000}}, {"l2", {0.014000}}, {"l3", {0.014000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.554143}}, {"x_l1top", {0.000000}},
+               {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.554143}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.554143}}, {"x_l3top", {0.000000}},
+               {"l1topBase", {0.573450}}, {"l2TopMove", {0.573450}}, {"l3TopMove", {0.573450}}}}},
+            {"mid-compact",
              {0.140000, 0.057014,
               {{"l1", {0.140000}}, {"l2", {0.140000}}, {"l3", {0.140000}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {2.401803}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {2.401803}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {2.401803}}, {"x_l3top", {0.000000}},
@@ -98,6 +126,11 @@ inline const ModulePostures & modulePostures(const std::string & module)
               {{"l1", {0.518918}}, {"l2", {0.518918}}, {"l3", {0.518918}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.812955}}, {"x_l1top", {0.000000}},
                {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.812955}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.812955}}, {"x_l3top", {0.000000}},
                {"l1topBase", {0.809720}}, {"l2TopMove", {0.809720}}, {"l3TopMove", {0.809720}}}}},
+            {"mid-stretched",
+             {0.717469, 0.102262,
+              {{"l1", {0.717469}}, {"l2", {0.717469}}, {"l3", {0.717469}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.458033}}, {"x_l1top", {0.000000}},
+               {"x_l2rotx", {0.000000}}, {"x_l2roty", {1.458033}}, {"x_l2top", {0.000000}}, {"x_l3rotx", {0.000000}}, {"x_l3roty", {1.458033}}, {"x_l3top", {0.000000}},
+               {"l1topBase", {0.966091}}, {"l2TopMove", {0.966091}}, {"l3TopMove", {0.966091}}}}},
             {"stretched",
              {0.959500, 0.117344,
               {{"l1", {0.959500}}, {"l2", {0.959500}}, {"l3", {0.959500}}, {"x_l1rotx", {0.000000}}, {"x_l1roty", {1.003996}}, {"x_l1top", {0.000000}},
@@ -110,12 +143,15 @@ inline const ModulePostures & modulePostures(const std::string & module)
   return it->second;
 }
 
-/** One posture ("compact", "middle" or "stretched") of a module size */
+/** One posture ("compact", "mid-compact", "middle", "mid-stretched" or "stretched") of a module size */
 inline const Posture & posture(const std::string & module, const std::string & name)
 {
   const auto & p = modulePostures(module).postures;
   auto it = p.find(name);
-  if(it == p.end()) { throw std::out_of_range("mc_robogami: no posture " + name + " (compact, middle, stretched)"); }
+  if(it == p.end())
+  {
+    throw std::out_of_range("mc_robogami: no posture " + name + " (compact, mid-compact, middle, mid-stretched, stretched)");
+  }
   return it->second;
 }
 

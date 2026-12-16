@@ -71,7 +71,7 @@ def fit(kind, r, z, phi, occ, starts):
 
 def workspace_grid(ws, case):
     """Cell centres G (N, 3), occupancy (N,), r, z, phi and the grid's dims, padded to hold larger shapes"""
-    occ, _ = ws._grids(case)
+    occ = ws.occupancy(case)
     v = ws.voxel
     pad = 15
     occ = np.pad(occ, pad)
@@ -239,7 +239,7 @@ def main():
                 if o == arm or not os.path.exists(os.path.join(data, f'{o}.npz')):
                     continue
                 ow = rw.Workspace.load(os.path.join(data, f'{o}.npz'))
-                compare.append((o, ow._grids(a.case)[0], ow.origin, ow.voxel))
+                compare.append((o, ow.occupancy(a.case), ow.origin, ow.voxel))
             write_html(page, f'{arm} workspace ({a.case}) and fitted shapes', res, grid, ws.voxel, rw.boundary_mesh,
                        compare)
             print(f'   wrote {page} ({os.path.getsize(page) / 1e6:.1f} MB)')

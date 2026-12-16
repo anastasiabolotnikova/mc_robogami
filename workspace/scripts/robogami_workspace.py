@@ -467,6 +467,15 @@ class Workspace:
             raise ValueError(f'case {c} not generated; cases: {self.cases}')
         return self.d[f'occ_{c}'], self.d[f'dirs_{c}']
 
+    def occupancy(self, case=None):
+        """Occupancy grid (header['shape'] bool, cell ijk spans origin + ijk * voxel .. + voxel) of the case
+        (None: geometric)"""
+        return self._grids(case)[0]
+
+    def cell_centres(self, case=None):
+        """Centres (n, 3) of the occupied cells of the case (None: geometric), in np.argwhere(occupancy) order"""
+        return self.origin + (np.argwhere(self.occupancy(case)) + 0.5) * self.voxel
+
     def sample_feasible(self, case):
         """Mask of the subsampled configurations (sample_pos) feasible in the case"""
         if not case or case == 'geometric':
@@ -523,7 +532,7 @@ def plot(cfg, arm_names):
         fig = plt.figure(figsize=(5 * n, 9.5))
         for c, case in enumerate(ws.cases):
             pts = ws.boundary_points(case) * 1000
-            occ, _ = ws._grids(case)
+            occ = ws.occupancy(case)
             g = ws.header['cases'][c]['gravity']
             label = case + ('' if g is None else f'\ngravity {np.round(g, 3).tolist()}')
             ax = fig.add_subplot(2, n, c + 1, projection='3d')

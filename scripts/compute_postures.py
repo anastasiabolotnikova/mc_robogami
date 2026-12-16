@@ -10,11 +10,13 @@ the base plate).
 
   valid range   motor angles where every joint keeps the controller's security margin (kinematics damper, 1 % of its
                 range) from its limits and the leg-corner and plate distances stay within their security distances
-  compact       smallest motor angle at which nothing is near a limit: every joint at least recommendedMarginFraction
+  compact       smallest motor angle of the valid range: the most compact the controller allows
+  mid-compact   smallest motor angle at which nothing is near a limit: every joint at least recommendedMarginFraction
   stretched     largest such angle                              (10 %) of its range from its limits, leg-corner and
                                                                 plate distances outside their interaction distances
                                                                 (iDistMin, maxDistInteractionMargin, iDistTopMotor)
-  middle        motor angle at which the top plate is halfway in height between compact and stretched
+  middle        motor angle at which the top plate is halfway in height between mid-compact and stretched
+  mid-stretched motor angle at which the top plate is halfway in height between middle and stretched
 
 Each posture is stored as a full joint vector: motors, the 10 passive joints of the leg chains, and the top hinges of
 legs 2 and 3 (l2TopMove / l3TopMove, same frame and range as l1topBase). As a check, the script recomputes
@@ -31,6 +33,7 @@ import numpy as np
 MARGIN = 0.10           # recommendedMarginFraction: the controllers' kinematics damper interaction distance (10 %)
 STEP = 0.0005           # rad, scan step of the motor angle
 VARIANTS = ('robogami_big', 'robogami_medium', 'robogami_small')
+NAMES = ('compact', 'mid-compact', 'middle', 'mid-stretched', 'stretched')
 JOINT_ORDER = ['l1', 'l2', 'l3', 'x_l1rotx', 'x_l1roty', 'x_l1top', 'x_l2rotx', 'x_l2roty', 'x_l2top', 'x_l3rotx',
                'x_l3roty', 'x_l3top', 'l1topBase', 'l2TopMove', 'l3TopMove']
 
@@ -77,13 +80,16 @@ def main():
         height = lambda k: float(e['X']['topCenter'][k][2, 3])
         kc, ks = rec[0], rec[-1]
         hc, hs = height(kc), height(ks)
-        # middle in height: bisection on the motor angle
-        lo, hi = th[kc], th[ks]
-        target = 0.5 * (hc + hs)
-        for _ in range(60):
-            mid = 0.5 * (lo + hi)
-            lo, hi = (mid, hi) if float(ev(mid)['X']['topCenter'][0][2, 3]) < target else (lo, mid)
-        tm = 0.5 * (lo + hi)
+        def at_height(lo, hi, target):
+            """Motor angle in [lo, hi] at which the top plate is at target height (bisection)"""
+            for _ in range(60):
+                mid = 0.5 * (lo + hi)
+                lo, hi = (mid, hi) if float(ev(mid)['X']['topCenter'][0][2, 3]) < target else (lo, mid)
+            return 0.5 * (lo + hi)
+
+        tm = at_height(th[kc], th[ks], 0.5 * (hc + hs))
+        hm = float(ev(tm)['X']['topCenter'][0][2, 3])
+        tms = at_height(tm, th[ks], 0.5 * (hm + hs))
 
         def vector(angle):
             s = ev(angle)
@@ -93,14 +99,14 @@ def main():
             return q, float(s['X']['topCenter'][0][2, 3])
 
         post = {}
-        for name, angle in (('compact', th[kc]), ('middle', tm), ('stretched', th[ks])):
+        for name, angle in zip(NAMES, (th[valid[0]], th[kc], tm, tms, th[ks])):
             post[name] = vector(angle)
         # check against mc_robogami's default stance: l2TopMove = l3TopMove = l1topBase at stanceTopHeight
         _, stance_leg = rc.stance_hinge(m, R['stanceTopHeight'])
         sq, sh = vector(stance_leg)
         out[v] = dict(valid=(th[valid[0]], th[valid[-1]]), post=post, stance=(stance_leg, sq, sh))
-        print(f'{v}: valid {th[valid[0]]:.4f}-{th[valid[-1]]:.4f} rad; compact {th[kc]:.4f} rad ({1000 * hc:.1f} mm), '
-              f'middle {tm:.4f} rad ({1000 * post["middle"][1]:.1f} mm), stretched {th[ks]:.4f} rad ({1000 * hs:.1f} mm); '
+        print(f'{v}: valid {th[valid[0]]:.4f}-{th[valid[-1]]:.4f} rad; '
+              + ', '.join(f'{n} {post[n][0]["l1"]:.4f} rad ({1000 * post[n][1]:.1f} mm)' for n in NAMES) + '; '
               f'stance {stance_leg:.4f} rad ({1000 * sh:.1f} mm), stance l2TopMove {sq["l2TopMove"]:.4f} '
               f'l1topBase {sq["l1topBase"]:.4f} x_l1roty {sq["x_l1roty"]:.4f}')
 
@@ -120,12 +126,15 @@ def write_header(path, out, consts):
     w('// Named postures of the Robogami modules: the three motors at the same angle (straight extension), with the')
     w('// passive joints that close the leg chains, and the top hinges of legs 2 and 3 (l2TopMove, l3TopMove: same frame')
     w('// and range as l1topBase). A posture can be used as a posture-task target or as an initial configuration.')
-    w('//   compact    smallest motor angle at which no joint is within recommendedMarginFraction (10 %) of its range')
-    w('//              from a limit and no leg-corner or plate distance is within its interaction distance')
-    w('//   stretched  largest such motor angle')
-    w('//   middle     top plate halfway in height between compact and stretched')
+    w('//   compact        smallest motor angle of validMotorRange: the most compact the controller allows (inside the')
+    w('//                  dampers\' slow-down zone, close to the limits)')
+    w('//   mid-compact    smallest motor angle at which no joint is within recommendedMarginFraction (10 %) of its')
+    w('//                  range from a limit and no leg-corner or plate distance is within its interaction distance')
+    w('//   stretched      largest such motor angle')
+    w('//   middle         top plate halfway in height between mid-compact and stretched')
+    w('//   mid-stretched  top plate halfway in height between middle and stretched')
     w('// validMotorRange: motor angles (all three equal) allowed with the controller\'s 1 % joint security margin and the')
-    w('// distance limits; the recommended postures lie inside it, away from the limits the dampers slow down to.')
+    w('// distance limits; all postures but compact lie away from the limits the dampers slow down to.')
     w('')
     w('#include <map>')
     w('#include <stdexcept>')
@@ -153,7 +162,7 @@ def write_header(path, out, consts):
     w('{')
     w('  /** Motor angles (all three equal) allowed by the joint security margin and the distance limits [rad] */')
     w('  std::pair<double, double> validMotorRange;')
-    w('  /** "compact", "middle", "stretched" */')
+    w('  /** "compact", "mid-compact", "middle", "mid-stretched", "stretched" */')
     w('  std::map<std::string, Posture> postures;')
     w('};')
     w('')
@@ -165,7 +174,7 @@ def write_header(path, out, consts):
         w(f'      {{"{v}",')
         w(f'       {{{{{d["valid"][0]:.4f}, {d["valid"][1]:.4f}}},')
         w('        {')
-        for name in ('compact', 'middle', 'stretched'):
+        for name in NAMES:
             q, h = d['post'][name]
             w(f'            {{"{name}",')
             w(f'             {{{q["l1"]:.6f}, {h:.6f},')
@@ -179,12 +188,15 @@ def write_header(path, out, consts):
     w('  return it->second;')
     w('}')
     w('')
-    w('/** One posture ("compact", "middle" or "stretched") of a module size */')
+    w('/** One posture ("compact", "mid-compact", "middle", "mid-stretched" or "stretched") of a module size */')
     w('inline const Posture & posture(const std::string & module, const std::string & name)')
     w('{')
     w('  const auto & p = modulePostures(module).postures;')
     w('  auto it = p.find(name);')
-    w('  if(it == p.end()) { throw std::out_of_range("mc_robogami: no posture " + name + " (compact, middle, stretched)"); }')
+    w('  if(it == p.end())')
+    w('  {')
+    w('    throw std::out_of_range("mc_robogami: no posture " + name + " (' + ', '.join(NAMES) + ')");')
+    w('  }')
     w('  return it->second;')
     w('}')
     w('')
